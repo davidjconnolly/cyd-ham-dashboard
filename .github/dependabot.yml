@@ -1,0 +1,15 @@
+version: 2
+# Keeps the actions of the build workflow current: one PR a week, reviewed by Claude.
+# Dependabot cannot read platformio.ini, so the firmware libraries are bumped by hand.
+updates:
+  - package-ecosystem: "github-actions"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+      day: "monday"
+    # The reviewer is an exact copy of the one in shared-workflows, which has its own updates.
+    exclude-paths:
+      - ".github/workflows/claude-code-review.yml"
+    groups:
+      github-actions:
+        patterns: ["*"]
