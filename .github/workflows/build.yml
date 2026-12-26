@@ -11,8 +11,8 @@ jobs:
   build:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
         with: { python-version: '3.x' }
       - name: Install PlatformIO
         run: pip install --upgrade platformio
@@ -47,7 +47,7 @@ jobs:
       - name: Name and verify the OTA assets
         run: python tools/ota_assets.py --stage dist
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: firmware
           path: dist/*.bin
@@ -76,7 +76,7 @@ jobs:
     # release covering several of them rather than one release each.
     concurrency: release
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with: { fetch-depth: 0 }   # the tag history is what the next version is computed from
 
       # Decided first, before the toolchain is installed: this needs only git,
@@ -100,7 +100,7 @@ jobs:
             echo "::notice::'[skip release]' in subject — landing without a release: $SUBJECT"
           fi
 
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@v7
         if: steps.skip.outputs.skip != 'true'
         with: { python-version: '3.x' }
       - run: pip install --upgrade platformio
