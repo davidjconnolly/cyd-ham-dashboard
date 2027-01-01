@@ -1,5 +1,6 @@
 version: 2
-# Keeps the actions of the build workflow current: one PR a week, reviewed by Claude.
+# Keeps the actions of the build workflow current: one PR a week, reviewed by Claude,
+# and merged by dependabot-automerge.yml once approved and built.
 # Dependabot cannot read platformio.ini, so the firmware libraries are bumped by hand.
 updates:
   - package-ecosystem: "github-actions"
@@ -13,3 +14,5 @@ updates:
     groups:
       github-actions:
         patterns: ["*"]
+        # On its own: it takes part in deciding what merges by itself, so Dave merges it.
+        exclude-patterns: ["dependabot/fetch-metadata"]

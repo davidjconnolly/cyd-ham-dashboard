@@ -8,8 +8,10 @@ their changes.
 ## Working conventions
 
 - Branch + PR always, never push to `main` — the `protect-main` ruleset requires
-  a PR and one approving review, and Dave's admin bypass means a direct push
-  would *succeed* rather than fail. Only Dave merges.
+  a PR, the `build` check and one approving review, and Dave's admin bypass means a direct push
+  would *succeed* rather than fail. Only Dave merges, except Dependabot's
+  updates of the workflow steps, which merge themselves
+  (`.github/workflows/dependabot-automerge.yml`).
 - Verification is `pio run`, which builds **both** display environments, plus the
   host tests in `tools/test_*.cpp`, which CI compiles and runs in one loop —
   adding a file there is enough to get it run. They cover the JSON object
