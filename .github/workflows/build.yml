@@ -150,7 +150,7 @@ jobs:
 
       # Gated too: without this a skipped run would publish a tag named "v"
       # from the empty version output.
-      - uses: softprops/action-gh-release@v2
+      - uses: softprops/action-gh-release@v3
         if: steps.skip.outputs.skip != 'true'
         with:
           tag_name: v${{ steps.ver.outputs.version }}   # created at this commit if new
