@@ -107,7 +107,7 @@ The device asks GitHub for this repository's latest release, and installs it onl
 
 A build made locally rather than by CI reports its version as `dev`. That never matches a release tag, so a hand-flashed board always sees the newest release as an update rather than quietly believing it is current.
 
-Releases are cut automatically when a pull request merges to `main`: the patch number is bumped from the newest `v*` tag and both images are built with that version stamped in. A pull request whose title contains `[skip release]` lands without shipping a release.
+Releases are cut automatically when a pull request merges to `main`: the patch number is bumped from the newest `v*` tag and both images are built with that version stamped in. A pull request whose title contains `[skip release]` lands without shipping a release. Dependabot's updates of the workflow steps merge themselves and ship no release.
 
 ## Building From Source
 

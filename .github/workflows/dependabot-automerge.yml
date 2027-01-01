@@ -1,0 +1,50 @@
+# Dependabot's updates of the workflow steps (GitHub Actions) merge by themselves, major versions too, once the Claude
+# review has approved them and `build` has passed: both are required on main. This only switches auto-merge on.
+# Held for Dave: anything else, a pull request somebody else pushed to, and dependabot/fetch-metadata, which decides here.
+# GitHub starts no workflow for a merge made with this job's token, so no firmware is released: the next merge
+# by hand ships it.
+name: Dependabot auto-merge
+on: pull_request
+permissions:
+  contents: write
+  pull-requests: write
+jobs:
+  automerge:
+    runs-on: ubuntu-latest
+    if: >-
+      github.event.pull_request.head.repo.full_name == github.repository &&
+      github.event.pull_request.user.login == 'dependabot[bot]'
+    env:
+      PR_URL: ${{ github.event.pull_request.html_url }}
+      GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+    steps:
+      - id: meta
+        if: github.actor == 'dependabot[bot]'
+        continue-on-error: true
+        # Pinned to a commit: this step takes part in deciding a merge.
+        uses: dependabot/fetch-metadata@25dd0e34f4fe68f24cc83900b1fe3fe149efef98 # v3.1.0
+        with:
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+      - id: gate
+        if: steps.meta.outcome == 'success'
+        env:
+          ECOSYSTEM: ${{ steps.meta.outputs.package-ecosystem }}
+          UPDATES: ${{ steps.meta.outputs.updated-dependencies-json }}
+        run: |
+          set -euo pipefail
+          [[ "$ECOSYSTEM" == github_actions ]] || { echo "Held: not a workflow step"; exit 0; }
+          jq -e 'type == "array" and length > 0 and all(.[]; (.dependencyName | type) == "string"
+                 and .dependencyName != "dependabot/fetch-metadata")' <<<"$UPDATES" >/dev/null ||
+            { echo "Held: it updates the step that decides here, or cannot be read"; exit 0; }
+          files=$(gh pr view "$PR_URL" --json files --jq '.files[].path')
+          [[ -n "$files" ]] && ! grep -qvE '^\.github/workflows/[^/]+\.ya?ml$' <<<"$files" ||
+            { echo "Held: it changes more than workflows"; exit 0; }
+          echo "decision=merge" >>"$GITHUB_OUTPUT"
+      - if: steps.gate.outputs.decision == 'merge'
+        run: gh pr merge --auto --squash "$PR_URL"
+      # No decision is a hold. Only what this workflow switched on is switched off again.
+      - if: always() && steps.gate.outputs.decision != 'merge'
+        run: |
+          if [ "$(gh pr view "$PR_URL" --json autoMergeRequest --jq '.autoMergeRequest.enabledBy.login')" = app/github-actions ]; then
+            gh pr merge --disable-auto "$PR_URL"
+          fi
